@@ -13,27 +13,30 @@ export function SpotCounter() {
   useEffect(() => {
     const node = ref.current
     if (!node) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     setValue(FROM)
     let current = FROM
+    let hold = 0
     let timer = 0
     let finish = 0
 
     const stopWaiting = whenVisible(node, () => {
-      timer = window.setInterval(() => {
-        current -= 1
-        setValue(current)
-        if (current <= TO) window.clearInterval(timer)
-      }, 380)
-      finish = window.setTimeout(() => {
-        window.clearInterval(timer)
-        setValue(TO)
-      }, 380 * (FROM - TO) + 200)
+      hold = window.setTimeout(() => {
+        timer = window.setInterval(() => {
+          current -= 1
+          setValue(current)
+          if (current <= TO) window.clearInterval(timer)
+        }, 420)
+        finish = window.setTimeout(() => {
+          window.clearInterval(timer)
+          setValue(TO)
+        }, 420 * (FROM - TO) + 240)
+      }, 650)
     })
 
     return () => {
       stopWaiting()
+      window.clearTimeout(hold)
       window.clearInterval(timer)
       window.clearTimeout(finish)
     }

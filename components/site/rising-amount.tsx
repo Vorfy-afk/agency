@@ -76,21 +76,19 @@ export function RisingAmount({ value }: { value: number }) {
     const node = ref.current
     if (!node) return
 
-    reduceRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduceRef.current) {
-      startedRef.current = true
-      paint(targetRef.current)
-      return
-    }
-
+    reduceRef.current = false
     paint(0)
+    let hold = 0
     const stopWaiting = whenVisible(node, () => {
-      startedRef.current = true
-      animateTo(targetRef.current)
+      hold = window.setTimeout(() => {
+        startedRef.current = true
+        animateTo(targetRef.current)
+      }, 650)
     })
 
     return () => {
       stopWaiting()
+      window.clearTimeout(hold)
       stopMotion()
     }
   }, [])

@@ -17,11 +17,18 @@ function viewportBox() {
   }
 }
 
-function inViewport(node: HTMLElement) {
+function inReadingView(node: HTMLElement) {
   const rect = node.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) return false
+
   const view = viewportBox()
-  return rect.bottom > view.top && rect.top < view.bottom && rect.right > view.left && rect.left < view.right
+  const visibleHeight = Math.min(rect.bottom, view.bottom) - Math.max(rect.top, view.top)
+  const visibleWidth = Math.min(rect.right, view.right) - Math.max(rect.left, view.left)
+  if (visibleHeight < rect.height * 0.85 || visibleWidth <= 0) return false
+
+  const viewHeight = view.bottom - view.top
+  const readingBottom = view.top + viewHeight * 0.9
+  return rect.top < readingBottom && rect.bottom > view.top + 8
 }
 
 function isPainted(node: HTMLElement) {
@@ -36,7 +43,7 @@ function isPainted(node: HTMLElement) {
     current = current.parentElement
   }
 
-  return opacity >= 0.2
+  return opacity >= 0.85
 }
 
 function revealReady(node: HTMLElement) {
@@ -59,10 +66,10 @@ export function whenVisible(node: HTMLElement, onVisible: () => void) {
 
   const check = () => {
     if (done) return
-    if (inViewport(node) && isPainted(node)) finish()
+    if (inReadingView(node) && isPainted(node)) finish()
   }
 
-  const observer = new IntersectionObserver(() => check(), { threshold: [0, 0.01, 0.25] })
+  const observer = new IntersectionObserver(() => check(), { threshold: [0, 0.5, 0.85, 1] })
   observer.observe(node)
   window.addEventListener('scroll', check, { passive: true, capture: true })
   window.addEventListener('resize', check)
@@ -78,7 +85,7 @@ export function whenVisible(node: HTMLElement, onVisible: () => void) {
 
   fallback = window.setInterval(() => {
     if (done) return
-    if (!inViewport(node) || !revealReady(node)) {
+    if (!inReadingView(node) || !revealReady(node)) {
       readySince = 0
       return
     }
