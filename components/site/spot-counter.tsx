@@ -1,40 +1,45 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { whenVisible } from './when-visible'
 
 const FROM = 6
 const TO = 2
 
 export function SpotCounter() {
+  const ref = useRef<HTMLSpanElement>(null)
   const [value, setValue] = useState(TO)
 
-  useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    setValue(FROM)
-  }, [])
-
   useEffect(() => {
+    const node = ref.current
+    if (!node) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
+    setValue(FROM)
     let current = FROM
     let timer = 0
-    const start = window.setTimeout(() => {
+
+    const stopWaiting = whenVisible(node, () => {
       timer = window.setInterval(() => {
         current -= 1
         setValue(current)
         if (current <= TO) window.clearInterval(timer)
-      }, 320)
-    }, 700)
+      }, 380)
+    })
 
     return () => {
-      window.clearTimeout(start)
+      stopWaiting()
       window.clearInterval(timer)
     }
   }, [])
 
   return (
     <>
-      <span className="inline-block min-w-[0.7em] text-center font-medium text-gold tabular-nums" aria-hidden="true">
+      <span
+        ref={ref}
+        className="inline-block min-w-[0.7em] text-center font-medium text-gold tabular-nums"
+        aria-hidden="true"
+      >
         {value}
       </span>
       <span className="sr-only">{TO}</span>

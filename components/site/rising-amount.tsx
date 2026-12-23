@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { whenVisible } from './when-visible'
 
 const tl = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 })
 
@@ -10,12 +11,6 @@ export function RisingAmount({ value }: { value: number }) {
   const shownRef = useRef(value)
   const startedRef = useRef(false)
   const frameRef = useRef(0)
-
-  useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    shownRef.current = 0
-    setShown(0)
-  }, [])
 
   useEffect(() => {
     const node = ref.current
@@ -55,19 +50,16 @@ export function RisingAmount({ value }: { value: number }) {
       return () => cancelAnimationFrame(frameRef.current)
     }
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        startedRef.current = true
-        observer.disconnect()
-        animateTo(value)
-      },
-      { threshold: 0.45 },
-    )
-    observer.observe(node)
+    shownRef.current = 0
+    setShown(0)
+
+    const stopWaiting = whenVisible(node, () => {
+      startedRef.current = true
+      animateTo(value)
+    })
 
     return () => {
-      observer.disconnect()
+      stopWaiting()
       cancelAnimationFrame(frameRef.current)
     }
   }, [value])
