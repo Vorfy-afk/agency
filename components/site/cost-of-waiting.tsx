@@ -64,6 +64,7 @@ export function CostOfWaiting() {
                   step={50_000}
                   value={revenue}
                   onChange={(e) => setRevenue(Number(e.target.value))}
+                  onInput={(e) => setRevenue(Number(e.currentTarget.value))}
                   style={{ '--fill': `${revenueFill}%` } as React.CSSProperties}
                 />
               </div>
@@ -85,6 +86,7 @@ export function CostOfWaiting() {
                   step={5}
                   value={hours}
                   onChange={(e) => setHours(Number(e.target.value))}
+                  onInput={(e) => setHours(Number(e.currentTarget.value))}
                   style={{ '--fill': `${hoursFill}%` } as React.CSSProperties}
                 />
               </div>

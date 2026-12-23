@@ -18,6 +18,7 @@ export function SpotCounter() {
     setValue(FROM)
     let current = FROM
     let timer = 0
+    let finish = 0
 
     const stopWaiting = whenVisible(node, () => {
       timer = window.setInterval(() => {
@@ -25,11 +26,16 @@ export function SpotCounter() {
         setValue(current)
         if (current <= TO) window.clearInterval(timer)
       }, 380)
+      finish = window.setTimeout(() => {
+        window.clearInterval(timer)
+        setValue(TO)
+      }, 380 * (FROM - TO) + 200)
     })
 
     return () => {
       stopWaiting()
       window.clearInterval(timer)
+      window.clearTimeout(finish)
     }
   }, [])
 

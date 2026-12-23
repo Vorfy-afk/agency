@@ -1,47 +1,102 @@
-function isReady(node: HTMLElement) {
+function viewportBox() {
+  const view = window.visualViewport
+  if (view && view.height > 1 && view.width > 1) {
+    return {
+      top: view.offsetTop,
+      bottom: view.offsetTop + view.height,
+      left: view.offsetLeft,
+      right: view.offsetLeft + view.width,
+    }
+  }
+
+  return {
+    top: 0,
+    bottom: window.innerHeight,
+    left: 0,
+    right: window.innerWidth,
+  }
+}
+
+function inViewport(node: HTMLElement) {
   const rect = node.getBoundingClientRect()
   if (rect.width <= 0 || rect.height <= 0) return false
+  const view = viewportBox()
+  return rect.bottom > view.top && rect.top < view.bottom && rect.right > view.left && rect.left < view.right
+}
 
-  const view = window.visualViewport
-  const viewTop = view?.offsetTop ?? 0
-  const viewBottom = viewTop + (view?.height ?? window.innerHeight)
-  const viewLeft = view?.offsetLeft ?? 0
-  const viewRight = viewLeft + (view?.width ?? window.innerWidth)
-  const visibleHeight = Math.min(rect.bottom, viewBottom) - Math.max(rect.top, viewTop)
-  const visibleWidth = Math.min(rect.right, viewRight) - Math.max(rect.left, viewLeft)
-  if (visibleHeight <= 0 || visibleWidth <= 0) return false
-
+function isPainted(node: HTMLElement) {
   let opacity = 1
   let current: HTMLElement | null = node
-  while (current && current !== document.body) {
+
+  while (current && current !== document.documentElement) {
     const style = window.getComputedStyle(current)
     if (style.display === 'none' || style.visibility === 'hidden') return false
-    opacity *= Number.parseFloat(style.opacity)
-    if (opacity < 0.35) return false
+    const next = Number.parseFloat(style.opacity)
+    if (Number.isFinite(next)) opacity *= next
     current = current.parentElement
   }
 
-  return true
+  return opacity >= 0.2
+}
+
+function revealReady(node: HTMLElement) {
+  const reveal = node.closest('.reveal')
+  return !reveal || reveal.getAttribute('data-visible') === 'true'
 }
 
 export function whenVisible(node: HTMLElement, onVisible: () => void) {
   let done = false
   let frame = 0
+  let fallback = 0
+  let readySince = 0
 
-  const tick = () => {
+  const finish = () => {
     if (done) return
-    if (isReady(node)) {
-      done = true
-      onVisible()
+    done = true
+    cleanup()
+    onVisible()
+  }
+
+  const check = () => {
+    if (done) return
+    if (inViewport(node) && isPainted(node)) finish()
+  }
+
+  const observer = new IntersectionObserver(() => check(), { threshold: [0, 0.01, 0.25] })
+  observer.observe(node)
+  window.addEventListener('scroll', check, { passive: true, capture: true })
+  window.addEventListener('resize', check)
+  window.visualViewport?.addEventListener('resize', check)
+  window.visualViewport?.addEventListener('scroll', check)
+
+  const poll = () => {
+    if (done) return
+    check()
+    if (!done) frame = window.requestAnimationFrame(poll)
+  }
+  frame = window.requestAnimationFrame(poll)
+
+  fallback = window.setInterval(() => {
+    if (done) return
+    if (!inViewport(node) || !revealReady(node)) {
+      readySince = 0
       return
     }
-    frame = window.requestAnimationFrame(tick)
-  }
+    if (!readySince) readySince = Date.now()
+    if (isPainted(node) || Date.now() - readySince > 900) finish()
+  }, 180)
 
-  frame = window.requestAnimationFrame(tick)
+  check()
 
-  return () => {
-    done = true
+  function cleanup() {
+    observer.disconnect()
+    window.removeEventListener('scroll', check, true)
+    window.removeEventListener('resize', check)
+    window.visualViewport?.removeEventListener('resize', check)
+    window.visualViewport?.removeEventListener('scroll', check)
     window.cancelAnimationFrame(frame)
+    window.clearInterval(fallback)
   }
+
+  return cleanup
 }

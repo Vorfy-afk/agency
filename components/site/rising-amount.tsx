@@ -9,60 +9,91 @@ export function RisingAmount({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [shown, setShown] = useState(value)
   const shownRef = useRef(value)
+  const targetRef = useRef(value)
   const startedRef = useRef(false)
+  const reduceRef = useRef(false)
   const frameRef = useRef(0)
+  const intervalRef = useRef(0)
+  const timeoutRef = useRef(0)
+
+  const paint = (next: number) => {
+    shownRef.current = next
+    setShown(next)
+  }
+
+  const stopMotion = () => {
+    window.cancelAnimationFrame(frameRef.current)
+    window.clearInterval(intervalRef.current)
+    window.clearTimeout(timeoutRef.current)
+  }
+
+  const animateTo = (target: number) => {
+    targetRef.current = target
+    if (reduceRef.current) {
+      stopMotion()
+      paint(target)
+      return
+    }
+
+    const from = shownRef.current
+    const start = performance.now()
+    const duration = 1600
+    stopMotion()
+
+    const step = (now: number) => {
+      const goal = targetRef.current
+      const progress = Math.min(1, (now - start) / duration)
+      const eased = 1 - (1 - progress) ** 3
+      paint(from + (goal - from) * eased)
+      if (progress >= 1) {
+        paint(goal)
+        stopMotion()
+      }
+    }
+
+    const loop = (now: number) => {
+      step(now)
+      if (Math.round(shownRef.current) !== Math.round(targetRef.current)) {
+        frameRef.current = window.requestAnimationFrame(loop)
+      }
+    }
+
+    frameRef.current = window.requestAnimationFrame(loop)
+    intervalRef.current = window.setInterval(() => step(performance.now()), 32)
+    timeoutRef.current = window.setTimeout(() => {
+      paint(targetRef.current)
+      stopMotion()
+    }, duration + 120)
+  }
+
+  useEffect(() => {
+    targetRef.current = value
+    if (!startedRef.current) return
+    animateTo(value)
+  }, [value])
 
   useEffect(() => {
     const node = ref.current
     if (!node) return
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce) {
-      shownRef.current = value
-      setShown(value)
+    reduceRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceRef.current) {
+      startedRef.current = true
+      paint(targetRef.current)
       return
     }
 
-    const animateTo = (target: number) => {
-      const from = shownRef.current
-      const start = performance.now()
-      const duration = 1600
-
-      const tick = (now: number) => {
-        const progress = Math.min(1, (now - start) / duration)
-        const eased = 1 - (1 - progress) ** 3
-        const next = from + (target - from) * eased
-        shownRef.current = next
-        setShown(next)
-        if (progress < 1) frameRef.current = requestAnimationFrame(tick)
-        else {
-          shownRef.current = target
-          setShown(target)
-        }
-      }
-
-      cancelAnimationFrame(frameRef.current)
-      frameRef.current = requestAnimationFrame(tick)
-    }
-
-    if (startedRef.current) {
-      animateTo(value)
-      return () => cancelAnimationFrame(frameRef.current)
-    }
-
-    shownRef.current = 0
-    setShown(0)
-
+    paint(0)
     const stopWaiting = whenVisible(node, () => {
       startedRef.current = true
-      animateTo(value)
+      animateTo(targetRef.current)
     })
 
     return () => {
       stopWaiting()
-      cancelAnimationFrame(frameRef.current)
+      stopMotion()
     }
-  }, [value])
+  }, [])
 
   return (
     <>
