@@ -1,5 +1,6 @@
 'use server'
 
+import { after } from 'next/server'
 import { sendApplicationEmail } from './mail'
 import { BUDGETS, SERVICES, TIMELINES } from './services'
 
@@ -58,14 +59,33 @@ export async function submitApplication(_prev: ApplicationState, formData: FormD
     return { status: 'error', message: 'Lütfen işaretli alanları kontrol edin.', errors, values }
   }
 
-  try {
-    await sendApplicationEmail(values)
-  } catch {
+  const delivery = sendApplicationEmail(values)
+  const outcome = await Promise.race([
+    delivery.then(
+      () => 'sent' as const,
+      () => 'failed' as const,
+    ),
+    new Promise<'slow'>((resolve) => {
+      setTimeout(() => resolve('slow'), 900)
+    }),
+  ])
+
+  if (outcome === 'failed') {
     return {
       status: 'error',
       message: 'Talebiniz gönderilemedi. Lütfen biraz sonra tekrar deneyin.',
       values,
     }
+  }
+
+  if (outcome === 'slow') {
+    after(async () => {
+      try {
+        await delivery
+      } catch (error) {
+        console.error('Teklif e-postası gönderilemedi.', error)
+      }
+    })
   }
 
   return { status: 'success', values }

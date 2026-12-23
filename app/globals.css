@@ -152,7 +152,7 @@ input[type='range']::-moz-range-thumb {
 }
 
 .success-panel {
-  animation: success-pop 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: success-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .success-mark {
   position: relative;
@@ -186,10 +186,10 @@ input[type='range']::-moz-range-thumb {
   animation: success-draw 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.55s forwards;
 }
 .success-copy {
-  animation: success-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+  animation: success-rise 0.35s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
 }
 .success-copy-delay {
-  animation-delay: 0.62s;
+  animation-delay: 0.14s;
 }
 
 @keyframes success-pop {

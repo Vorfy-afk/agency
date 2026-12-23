@@ -42,6 +42,7 @@ export async function sendApplicationEmail(values: ApplicationEmail) {
       Origin: origin,
       Referer: `${origin}/basvuru`,
     },
+    signal: AbortSignal.timeout(90_000),
     body: JSON.stringify({
       _subject: `Yeni teklif talebi: ${values.project}`,
       _template: 'table',
