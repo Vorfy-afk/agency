@@ -77,9 +77,18 @@ export function ApplicationForm() {
 
   if (state.status === 'success') {
     return (
-      <div role="status" className="rounded-3xl border border-gold/30 bg-card p-8 md:p-12">
-        <p className="text-xs uppercase tracking-[0.3em] text-gold">Talebiniz alındı</p>
-        <p className="mt-4 font-serif text-3xl text-foreground md:text-4xl">Teşekkürler. En kısa sürede dönüş yapacağız.</p>
+      <div role="status" className="success-panel rounded-3xl border border-gold/30 bg-card p-8 text-center md:p-12">
+        <div className="success-mark mx-auto" aria-hidden="true">
+          <span className="success-ring" />
+          <svg viewBox="0 0 52 52" className="success-check">
+            <circle cx="26" cy="26" r="24" />
+            <path d="M15 27.5 22.5 35 37 18" />
+          </svg>
+        </div>
+        <p className="success-copy mt-8 text-xs uppercase tracking-[0.3em] text-gold">Talebiniz alındı</p>
+        <p className="success-copy success-copy-delay mt-4 font-serif text-3xl text-foreground text-balance md:text-4xl">
+          Size en kısa sürede değerlendirip arayacağız.
+        </p>
       </div>
     )
   }

@@ -1,5 +1,6 @@
 'use server'
 
+import { sendApplicationEmail } from './mail'
 import { BUDGETS, SERVICES, TIMELINES } from './services'
 
 export type ApplicationValues = {
@@ -57,9 +58,15 @@ export async function submitApplication(_prev: ApplicationState, formData: FormD
     return { status: 'error', message: 'Lütfen işaretli alanları kontrol edin.', errors, values }
   }
 
-  return {
-    status: 'error',
-    message: 'Teklif talebi kaydı henüz yapılandırılmadı. Lütfen daha sonra tekrar deneyin.',
-    values,
+  try {
+    await sendApplicationEmail(values)
+  } catch {
+    return {
+      status: 'error',
+      message: 'Talebiniz gönderilemedi. Lütfen biraz sonra tekrar deneyin.',
+      values,
+    }
   }
+
+  return { status: 'success', values }
 }
