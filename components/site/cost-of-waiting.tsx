@@ -92,7 +92,9 @@ export function CostOfWaiting() {
               <div className="grid gap-6 border-t pt-8 sm:grid-cols-2">
                 <div>
                   <p className="text-sm text-muted-foreground">Kaçırılan büyüme / yıl</p>
-                  <p className="mt-1 font-serif text-3xl tabular-nums">{tl.format(missedGrowth)}</p>
+                  <p className="mt-1 font-serif text-3xl tabular-nums">
+                    <RisingAmount value={missedGrowth} />
+                  </p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Boşa giden emek / yıl</p>
