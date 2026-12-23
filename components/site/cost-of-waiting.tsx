@@ -3,6 +3,7 @@
 import { useId, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { Reveal } from './reveal'
+import { RisingAmount } from './rising-amount'
 
 const tl = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 })
 
@@ -106,7 +107,7 @@ export function CostOfWaiting() {
                 </p>
                 <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
                   Yani bu sayfayı okuduğunuz her gün yaklaşık{' '}
-                  <span className="text-foreground">{tl.format(perDay)}</span> rakibinizin kasasına akıyor.
+                  <RisingAmount value={perDay} /> rakibinizin kasasına akıyor.
                 </p>
               </div>
 

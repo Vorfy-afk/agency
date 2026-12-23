@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { Reveal } from './reveal'
+import { SpotCounter } from './spot-counter'
 
 export function Hero() {
   return (
@@ -50,8 +51,8 @@ export function Hero() {
 
           <Reveal delay={480}>
             <p className="mt-10 text-sm text-muted-foreground">
-              <span className="text-foreground">Her ay yalnızca 6 markayla</span> çalışıyoruz. Ocak 2027 için 2 yer
-              kaldı.
+              <span className="text-foreground">Her ay yalnızca 6 markayla</span> çalışıyoruz. Ocak 2027 için{' '}
+              <SpotCounter /> yer kaldı.
             </p>
           </Reveal>
         </div>

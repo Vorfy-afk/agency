@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Reveal } from './reveal'
+import { SpotCounter } from './spot-counter'
 
 const gets = [
   'Sektörünüze özel AI fırsat haritası',
@@ -35,7 +36,9 @@ export function FinalCta() {
                   Fırsat Haritamı Ayırt
                   <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
-                <p className="text-sm text-muted-foreground">Ocak 2027 için son 2 yer.</p>
+                <p className="text-sm text-muted-foreground">
+                  Ocak 2027 için son <SpotCounter /> yer.
+                </p>
               </div>
             </Reveal>
           </div>
